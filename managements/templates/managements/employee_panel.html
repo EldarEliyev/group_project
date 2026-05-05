@@ -1,0 +1,374 @@
+{% extends "managements/base.html" %}
+{% block title %}Employee Panel — WorkSpace{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* ── HERO ── */
+  .emp-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    padding: 2.5rem 3rem;
+    margin-bottom: 2.5rem;
+    background: linear-gradient(135deg, #0d2a1a 0%, #183a20 60%, #0d2a1a 100%);
+    border: 1px solid rgba(181,242,61,.3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .emp-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 55% 70% at 0% 50%, rgba(181,242,61,.13), transparent 60%),
+      radial-gradient(ellipse 40% 55% at 100% 0%, rgba(0,201,224,.12), transparent 55%);
+    pointer-events: none;
+  }
+
+  .emp-hero-text { position: relative; z-index: 1; }
+
+  .emp-hero-text h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -.03em;
+    margin-bottom: .5rem;
+    color: #fff;
+  }
+
+  .emp-hero-text h1 span {
+    background: linear-gradient(90deg, var(--lime), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .emp-hero-text p { color: rgba(255,255,255,.55); font-size: .9rem; }
+
+  .emp-hero-level {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .5rem;
+  }
+
+  .level-ring {
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    background: conic-gradient(var(--lime) 0% 72%, rgba(255,255,255,.08) 72%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .level-ring::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    background: #0d2a1a;
+    border-radius: 50%;
+  }
+
+  .level-ring span {
+    position: relative;
+    z-index: 1;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    color: var(--lime);
+  }
+
+  .level-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+
+  /* ── SUMMARY STRIP ── */
+  .summary-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .summary-tile {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.1rem 1.3rem;
+    text-align: center;
+    transition: transform .2s;
+  }
+
+  .summary-tile:hover { transform: translateY(-3px); }
+
+  .summary-tile .sv { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; }
+  .summary-tile .sl { font-size: .73rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin-top: .15rem; }
+
+  /* ── TASK BOARD ── */
+  .task-board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    margin-bottom: 2.5rem;
+  }
+
+  @media (max-width: 768px) { .task-board { grid-template-columns: 1fr; } }
+
+  .task-col {}
+  .col-header {
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    font-weight: 700;
+    margin-bottom: .9rem;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+
+  .col-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  .task-card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    margin-bottom: .7rem;
+    transition: transform .18s, box-shadow .18s;
+    cursor: default;
+  }
+
+  .task-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+
+  .task-title { font-size: .875rem; font-weight: 500; margin-bottom: .5rem; }
+
+  .task-meta { display: flex; align-items: center; justify-content: space-between; }
+
+  .task-tag {
+    font-size: .68rem;
+    padding: .15rem .55rem;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+
+  .tag-design  { background: rgba(0,201,224,.12);  color: var(--cyan);   border: 1px solid rgba(0,201,224,.2); }
+  .tag-dev     { background: rgba(92,63,217,.15);  color: #a78bfa;       border: 1px solid rgba(92,63,217,.3); }
+  .tag-review  { background: rgba(255,190,11,.1);  color: var(--amber);  border: 1px solid rgba(255,190,11,.25); }
+  .tag-urgent  { background: rgba(255,79,123,.12); color: var(--rose);   border: 1px solid rgba(255,79,123,.3); }
+
+  .task-due { font-size: .7rem; color: var(--muted); }
+
+  /* ── SCHEDULE ── */
+  .schedule-list { display: flex; flex-direction: column; gap: .7rem; }
+
+  .sch-item {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    padding: .85rem 1.1rem;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: background .15s;
+  }
+
+  .sch-item:hover { background: rgba(255,255,255,.06); }
+
+  .sch-time {
+    font-family: 'Syne', sans-serif;
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--muted);
+    width: 56px;
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  .sch-bar { width: 3px; border-radius: 999px; align-self: stretch; min-height: 36px; flex-shrink: 0; }
+
+  .sch-text { flex: 1; }
+  .sch-text .st { font-size: .875rem; font-weight: 500; }
+  .sch-text .sd { font-size: .75rem; color: var(--muted); margin-top: .1rem; }
+
+  /* ── ANNOUNCEMENTS ── */
+  .announce-list { display: flex; flex-direction: column; gap: .75rem; }
+
+  .announce-item {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    padding: 1rem 1.25rem;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .announce-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: .1rem; }
+  .announce-body .at { font-size: .875rem; font-weight: 500; }
+  .announce-body .ab { font-size: .8rem; color: var(--muted); margin-top: .25rem; line-height: 1.5; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .summary-tile { animation: fadeUp .4s both; }
+  .summary-tile:nth-child(1){animation-delay:.05s}
+  .summary-tile:nth-child(2){animation-delay:.12s}
+  .summary-tile:nth-child(3){animation-delay:.19s}
+  .summary-tile:nth-child(4){animation-delay:.26s}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<div class="emp-hero">
+  <div class="emp-hero-text">
+    <h1>Welcome back, <span>{{ request.user.username }}</span></h1>
+    <p>Your personal workspace — tasks, schedule, and updates all in one place.</p>
+  </div>
+  <div class="emp-hero-level">
+    <div class="level-ring"><span>Lv5</span></div>
+    <span class="level-label">Senior Employee</span>
+  </div>
+</div>
+
+<!-- Summary Strip -->
+<div class="summary-strip">
+  <div class="summary-tile"><div class="sv" style="color:var(--lime)">8</div><div class="sl">Open Tasks</div></div>
+  <div class="summary-tile"><div class="sv" style="color:var(--cyan)">3</div><div class="sl">In Progress</div></div>
+  <div class="summary-tile"><div class="sv" style="color:#a78bfa">12</div><div class="sl">Completed</div></div>
+  <div class="summary-tile"><div class="sv" style="color:var(--amber)">2</div><div class="sl">Overdue</div></div>
+</div>
+
+<!-- Task Board -->
+<p style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:1.25rem;">📌 My Task Board</p>
+<div class="task-board">
+  <!-- To Do -->
+  <div class="task-col">
+    <div class="col-header">
+      <span class="col-dot" style="background:var(--muted)"></span>
+      <span style="color:var(--muted)">To Do</span>
+    </div>
+    <div class="task-card">
+      <div class="task-title">Update API documentation</div>
+      <div class="task-meta"><span class="task-tag tag-dev">Dev</span><span class="task-due">May 10</span></div>
+    </div>
+    <div class="task-card">
+      <div class="task-title">Prepare onboarding slides</div>
+      <div class="task-meta"><span class="task-tag tag-design">Design</span><span class="task-due">May 12</span></div>
+    </div>
+    <div class="task-card">
+      <div class="task-title">Fix login page bug #104</div>
+      <div class="task-meta"><span class="task-tag tag-urgent">Urgent</span><span class="task-due">May 8</span></div>
+    </div>
+  </div>
+
+  <!-- In Progress -->
+  <div class="task-col">
+    <div class="col-header">
+      <span class="col-dot" style="background:var(--cyan)"></span>
+      <span style="color:var(--cyan)">In Progress</span>
+    </div>
+    <div class="task-card" style="border-color:rgba(0,201,224,.25)">
+      <div class="task-title">Refactor auth module</div>
+      <div class="task-meta"><span class="task-tag tag-dev">Dev</span><span class="task-due">May 9</span></div>
+    </div>
+    <div class="task-card" style="border-color:rgba(0,201,224,.25)">
+      <div class="task-title">Design new dashboard layout</div>
+      <div class="task-meta"><span class="task-tag tag-design">Design</span><span class="task-due">May 11</span></div>
+    </div>
+    <div class="task-card" style="border-color:rgba(0,201,224,.25)">
+      <div class="task-title">Code review for PR #77</div>
+      <div class="task-meta"><span class="task-tag tag-review">Review</span><span class="task-due">Today</span></div>
+    </div>
+  </div>
+
+  <!-- Done -->
+  <div class="task-col">
+    <div class="col-header">
+      <span class="col-dot" style="background:var(--lime)"></span>
+      <span style="color:var(--lime)">Done</span>
+    </div>
+    <div class="task-card" style="opacity:.65">
+      <div class="task-title" style="text-decoration:line-through;color:var(--muted)">Write unit tests for utils</div>
+      <div class="task-meta"><span class="task-tag tag-dev">Dev</span><span class="task-due">✓ May 6</span></div>
+    </div>
+    <div class="task-card" style="opacity:.65">
+      <div class="task-title" style="text-decoration:line-through;color:var(--muted)">Weekly report submission</div>
+      <div class="task-meta"><span class="task-tag tag-review">Review</span><span class="task-due">✓ May 5</span></div>
+    </div>
+    <div class="task-card" style="opacity:.65">
+      <div class="task-title" style="text-decoration:line-through;color:var(--muted)">Update team Confluence page</div>
+      <div class="task-meta"><span class="task-tag tag-design">Design</span><span class="task-due">✓ May 4</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Two column: Schedule + Announcements -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;" class="bottom-two">
+  <div class="card">
+    <p style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:1.25rem;">🗓️ Today's Schedule</p>
+    <div class="schedule-list">
+      <div class="sch-item">
+        <span class="sch-time">9:00</span>
+        <span class="sch-bar" style="background:var(--violet)"></span>
+        <div class="sch-text"><div class="st">Daily Standup</div><div class="sd">Engineering team · 15 min</div></div>
+      </div>
+      <div class="sch-item">
+        <span class="sch-time">11:00</span>
+        <span class="sch-bar" style="background:var(--cyan)"></span>
+        <div class="sch-text"><div class="st">Sprint Planning</div><div class="sd">All devs · 1 hr</div></div>
+      </div>
+      <div class="sch-item">
+        <span class="sch-time">14:00</span>
+        <span class="sch-bar" style="background:var(--lime)"></span>
+        <div class="sch-text"><div class="st">1:1 with Manager</div><div class="sd">Conference Room B · 30 min</div></div>
+      </div>
+      <div class="sch-item">
+        <span class="sch-time">16:30</span>
+        <span class="sch-bar" style="background:var(--amber)"></span>
+        <div class="sch-text"><div class="st">Code Review Session</div><div class="sd">Zoom · 45 min</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:1.25rem;">📢 Announcements</p>
+    <div class="announce-list">
+      <div class="announce-item">
+        <span class="announce-icon">🎉</span>
+        <div class="announce-body">
+          <div class="at">Office Social — Friday 5PM</div>
+          <div class="ab">Team gathering at the rooftop lounge. RSVP by Thursday.</div>
+        </div>
+      </div>
+      <div class="announce-item">
+        <span class="announce-icon">🔒</span>
+        <div class="announce-body">
+          <div class="at">Security Training Required</div>
+          <div class="ab">Complete the annual cybersecurity module by May 15.</div>
+        </div>
+      </div>
+      <div class="announce-item">
+        <span class="announce-icon">📦</span>
+        <div class="announce-body">
+          <div class="at">New Tools Rollout</div>
+          <div class="ab">Notion replaces Confluence starting next sprint. Tutorial link shared on Slack.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  @media (max-width: 768px) {
+    .bottom-two { grid-template-columns: 1fr !important; }
+  }
+</style>
+{% endblock %}

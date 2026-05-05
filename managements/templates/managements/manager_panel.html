@@ -1,0 +1,1021 @@
+{% extends "managements/base.html" %}
+{% block title %}Manager Panel — WorkSpace{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* ── HERO STRIP ── */
+  .mgr-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    padding: 2.5rem 3rem;
+    margin-bottom: 2.5rem;
+    background: linear-gradient(135deg, #1a1060 0%, #2b1a80 50%, #1a1060 100%);
+    border: 1px solid rgba(92,63,217,.5);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .mgr-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 0% 50%, rgba(0,201,224,.2), transparent 60%),
+      radial-gradient(ellipse 40% 60% at 100% 0%, rgba(92,63,217,.4), transparent 55%);
+    pointer-events: none;
+  }
+
+  .mgr-hero-text { position: relative; z-index: 1; }
+  .mgr-hero-text h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -.03em;
+    margin-bottom: .5rem;
+    color: #fff;
+  }
+
+  .mgr-hero-text h1 span {
+    background: linear-gradient(90deg, var(--cyan), #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .mgr-hero-text p { color: rgba(255,255,255,.6); font-size: .9rem; }
+
+  .mgr-hero-badge {
+    position: relative;
+    z-index: 1;
+    background: rgba(0,201,224,.12);
+    border: 2px solid rgba(0,201,224,.4);
+    border-radius: 16px;
+    padding: 1.2rem 1.8rem;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .mgr-hero-badge .big { font-family: 'Syne', sans-serif; font-size: 2.5rem; font-weight: 800; color: var(--cyan); }
+  .mgr-hero-badge .label { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+
+  /* ── KPI ROW ── */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .kpi {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.2rem 1.4rem;
+    text-align: center;
+    transition: transform .2s, border-color .2s;
+  }
+
+  .kpi:hover { transform: translateY(-3px); border-color: rgba(255,255,255,.2); }
+
+  .kpi-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.9rem;
+    font-weight: 800;
+  }
+
+  .kpi-desc { font-size: .75rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin-top: .2rem; }
+
+  /* ── TWO COL LAYOUT ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2.5rem; }
+  @media (max-width: 768px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* ── TEAM TABLE ── */
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .875rem;
+  }
+
+  thead th {
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .09em;
+    color: var(--muted);
+    padding: .6rem 1rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+
+  tbody tr { transition: background .15s; }
+  tbody tr:hover { background: rgba(255,255,255,.04); }
+
+  tbody td { padding: .8rem 1rem; border-bottom: 1px solid rgba(255,255,255,.04); }
+
+  .avatar {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .75rem;
+    font-weight: 700;
+    margin-right: .6rem;
+    vertical-align: middle;
+  }
+
+  .status-pill {
+    padding: .2rem .75rem;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+  }
+
+  .pill-active  { background: rgba(181,242,61,.15); color: var(--lime); border: 1px solid rgba(181,242,61,.3); }
+  .pill-idle    { background: rgba(255,190,11,.1);  color: var(--amber); border: 1px solid rgba(255,190,11,.3); }
+  .pill-offline { background: rgba(136,153,187,.1); color: var(--muted); border: 1px solid rgba(136,153,187,.2); }
+
+  /* ── PROGRESS BARS ── */
+  .prog-list { display: flex; flex-direction: column; gap: 1.1rem; }
+
+  .prog-item {}
+  .prog-header { display: flex; justify-content: space-between; font-size: .83rem; margin-bottom: .45rem; }
+  .prog-header span:last-child { color: var(--muted); font-size: .78rem; }
+
+  .prog-track {
+    height: 8px;
+    background: rgba(255,255,255,.07);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .prog-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 1s ease;
+  }
+
+  /* ── ACTION BUTTONS ── */
+  .action-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+  }
+
+  .action-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .6rem;
+    padding: 1.5rem 1rem;
+    border-radius: 14px;
+    cursor: pointer;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    background: var(--glass);
+    color: var(--white);
+    transition: transform .2s, box-shadow .2s, border-color .2s;
+    text-align: center;
+  }
+
+  .action-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 36px rgba(0,0,0,.3);
+    border-color: rgba(255,255,255,.2);
+  }
+
+  .action-btn .ab-icon { font-size: 1.8rem; }
+  .action-btn .ab-label { font-size: .82rem; font-weight: 500; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .kpi { animation: fadeUp .4s both; }
+  .kpi:nth-child(1){animation-delay:.05s}
+  .kpi:nth-child(2){animation-delay:.12s}
+  .kpi:nth-child(3){animation-delay:.19s}
+  .kpi:nth-child(4){animation-delay:.26s}
+  .kpi:nth-child(5){animation-delay:.33s}
+
+  @keyframes newRowIn {
+    from { opacity:0; background: rgba(181,242,61,.12); transform: translateX(-8px); }
+    to   { opacity:1; background: transparent;          transform: translateX(0); }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<div class="mgr-hero">
+  <div class="mgr-hero-text">
+    <h1>Manager <span>Control Hub</span></h1>
+    <p>Full visibility across your teams, projects, and performance metrics.</p>
+  </div>
+  <div class="mgr-hero-badge">
+    <div class="big">Q2</div>
+    <div class="label">Active Quarter</div>
+  </div>
+</div>
+
+<!-- KPIs -->
+<div class="kpi-row">
+  <div class="kpi"><div class="kpi-val" id="kpi-members" style="color:var(--cyan)">12</div><div class="kpi-desc">Team Members</div></div>
+  <div class="kpi"><div class="kpi-val" style="color:#a78bfa">7</div><div class="kpi-desc">Active Projects</div></div>
+  <div class="kpi"><div class="kpi-val" style="color:var(--lime)">84%</div><div class="kpi-desc">On-Time Rate</div></div>
+  <div class="kpi"><div class="kpi-val" style="color:var(--amber)">3</div><div class="kpi-desc">Pending Reviews</div></div>
+  <div class="kpi"><div class="kpi-val" style="color:var(--rose)">2</div><div class="kpi-desc">Escalations</div></div>
+</div>
+
+<!-- Two columns -->
+<div class="two-col">
+  <!-- Team Members -->
+  <div class="card">
+    <p class="section-title" style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:1.25rem;">
+      🧑‍🤝‍🧑 Team Members
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Role</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="team-tbody">
+          <tr>
+            <td><span class="avatar" style="background:rgba(0,201,224,.2);color:var(--cyan)">AK</span>Alex K.</td>
+            <td style="color:var(--muted)">Frontend Dev</td>
+            <td><span class="status-pill pill-active">Active</span></td>
+          </tr>
+          <tr>
+            <td><span class="avatar" style="background:rgba(181,242,61,.15);color:var(--lime)">SR</span>Sara R.</td>
+            <td style="color:var(--muted)">Designer</td>
+            <td><span class="status-pill pill-active">Active</span></td>
+          </tr>
+          <tr>
+            <td><span class="avatar" style="background:rgba(255,190,11,.12);color:var(--amber)">JT</span>James T.</td>
+            <td style="color:var(--muted)">Backend Dev</td>
+            <td><span class="status-pill pill-idle">Idle</span></td>
+          </tr>
+          <tr>
+            <td><span class="avatar" style="background:rgba(92,63,217,.2);color:#a78bfa">LM</span>Linda M.</td>
+            <td style="color:var(--muted)">QA Engineer</td>
+            <td><span class="status-pill pill-offline">Offline</span></td>
+          </tr>
+          <tr>
+            <td><span class="avatar" style="background:rgba(255,79,123,.15);color:var(--rose)">PD</span>Paul D.</td>
+            <td style="color:var(--muted)">DevOps</td>
+            <td><span class="status-pill pill-active">Active</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Project Progress -->
+  <div class="card">
+    <p style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:1.25rem;">📊 Project Progress</p>
+    <div class="prog-list">
+      <div class="prog-item">
+        <div class="prog-header"><span>Customer Portal v2</span><span>78%</span></div>
+        <div class="prog-track"><div class="prog-fill" style="width:78%;background:linear-gradient(90deg,var(--cyan),#00a5ba)"></div></div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-header"><span>Internal Dashboard</span><span>55%</span></div>
+        <div class="prog-track"><div class="prog-fill" style="width:55%;background:linear-gradient(90deg,#7b5ce8,var(--violet))"></div></div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-header"><span>Mobile App Redesign</span><span>91%</span></div>
+        <div class="prog-track"><div class="prog-fill" style="width:91%;background:linear-gradient(90deg,var(--lime),#8fd62a)"></div></div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-header"><span>API Migration</span><span>34%</span></div>
+        <div class="prog-track"><div class="prog-fill" style="width:34%;background:linear-gradient(90deg,var(--amber),#e0a500)"></div></div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-header"><span>Data Pipeline</span><span>62%</span></div>
+        <div class="prog-track"><div class="prog-fill" style="width:62%;background:linear-gradient(90deg,var(--rose),#e03060)"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<p style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:1.25rem;">⚡ Quick Actions</p>
+<div class="action-grid">
+  <button class="action-btn" onclick="openModal('modal-add-employee')">
+    <span class="ab-icon">➕</span>
+    <span class="ab-label">Add Employee</span>
+  </button>
+  <button class="action-btn" onclick="openModal('modal-assign-task')">
+    <span class="ab-icon">📋</span>
+    <span class="ab-label">Assign Task</span>
+  </button>
+  <button class="action-btn" onclick="openModal('modal-reports')">
+    <span class="ab-icon">📈</span>
+    <span class="ab-label">View Reports</span>
+  </button>
+  <button class="action-btn" onclick="openModal('modal-meeting')">
+    <span class="ab-icon">📅</span>
+    <span class="ab-label">Schedule Meeting</span>
+  </button>
+  <button class="action-btn" onclick="openModal('modal-settings')">
+    <span class="ab-icon">⚙️</span>
+    <span class="ab-label">Settings</span>
+  </button>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MODALS
+═══════════════════════════════════════════ -->
+
+<!-- Toast notification -->
+<div id="toast" style="
+  position:fixed;bottom:2rem;right:2rem;z-index:9999;
+  background:linear-gradient(135deg,#1b2a4a,#0d1b2a);
+  border:1px solid rgba(181,242,61,.4);
+  color:var(--lime);
+  padding:.85rem 1.4rem;
+  border-radius:12px;
+  font-size:.875rem;
+  font-weight:500;
+  box-shadow:0 8px 32px rgba(0,0,0,.4);
+  display:none;
+  align-items:center;
+  gap:.6rem;
+  animation:slideIn .3s ease;
+"></div>
+
+<style>
+@keyframes slideIn {
+  from { opacity:0; transform:translateY(12px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── OVERLAY ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5,10,20,.75);
+  backdrop-filter: blur(6px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s;
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* ── MODAL BOX ── */
+.modal {
+  background: #111c2e;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 2rem 2.25rem;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 24px 80px rgba(0,0,0,.5);
+  transform: translateY(20px) scale(.97);
+  transition: transform .25s;
+  position: relative;
+}
+
+.modal-overlay.open .modal {
+  transform: translateY(0) scale(1);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.modal-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+
+.modal-close {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--glass);
+  color: var(--muted);
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .15s, color .15s;
+}
+
+.modal-close:hover { background: rgba(255,79,123,.15); color: var(--rose); }
+
+/* ── MODAL FORM FIELDS ── */
+.mf-group { margin-bottom: 1rem; }
+
+.mf-group label {
+  display: block;
+  font-size: .72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  margin-bottom: .4rem;
+}
+
+.mf-group input,
+.mf-group select,
+.mf-group textarea {
+  width: 100%;
+  padding: .75rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.04);
+  color: var(--white);
+  font-family: 'DM Sans', sans-serif;
+  font-size: .875rem;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+  resize: vertical;
+}
+
+.mf-group input:focus,
+.mf-group select:focus,
+.mf-group textarea:focus {
+  border-color: rgba(92,63,217,.7);
+  box-shadow: 0 0 0 3px rgba(92,63,217,.18);
+}
+
+.mf-group select option { background: #111c2e; }
+
+.mf-row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: .75rem;
+  margin-top: 1.5rem;
+}
+
+.mbtn {
+  padding: .65rem 1.4rem;
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: .875rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: transform .15s, opacity .2s;
+}
+.mbtn:hover { transform: translateY(-1px); opacity: .9; }
+
+.mbtn-cancel {
+  background: rgba(255,255,255,.07);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.mbtn-submit {
+  background: linear-gradient(135deg, var(--violet), #7b5ce8);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(92,63,217,.4);
+}
+
+.mbtn-submit.green  { background: linear-gradient(135deg, #3aa845, #2e8c38); box-shadow: 0 4px 16px rgba(58,168,69,.35); }
+.mbtn-submit.cyan   { background: linear-gradient(135deg, var(--cyan), #00a0b5); box-shadow: 0 4px 16px rgba(0,201,224,.35); color:#0d1b2a; }
+.mbtn-submit.amber  { background: linear-gradient(135deg, var(--amber), #e0a500); box-shadow: 0 4px 16px rgba(255,190,11,.35); color:#0d1b2a; }
+
+/* Reports modal tabs */
+.report-tabs { display: flex; gap: .5rem; margin-bottom: 1.25rem; }
+
+.rtab {
+  padding: .4rem 1rem;
+  border-radius: 8px;
+  font-size: .8rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--glass);
+  color: var(--muted);
+  transition: all .2s;
+}
+
+.rtab.active {
+  background: rgba(92,63,217,.25);
+  border-color: rgba(92,63,217,.5);
+  color: var(--white);
+}
+
+.report-stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .75rem;
+  margin-bottom: .75rem;
+}
+
+.rstat {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: .85rem 1rem;
+  text-align: center;
+}
+
+.rstat .rv { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; }
+.rstat .rl { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-top: .1rem; }
+
+/* Settings toggle */
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .9rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.setting-row:last-child { border-bottom: none; }
+
+.setting-info .si-title { font-size: .875rem; font-weight: 500; }
+.setting-info .si-desc  { font-size: .75rem; color: var(--muted); margin-top: .1rem; }
+
+.toggle {
+  position: relative;
+  width: 42px; height: 24px;
+  flex-shrink: 0;
+}
+
+.toggle input { display: none; }
+
+.toggle-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgba(255,255,255,.1);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: background .2s;
+}
+
+.toggle input:checked + .toggle-track { background: var(--violet); border-color: var(--violet); }
+
+.toggle-thumb {
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform .2s, background .2s;
+  pointer-events: none;
+}
+
+.toggle input:checked ~ .toggle-thumb { transform: translateX(18px); background: #fff; }
+</style>
+
+<!-- ── MODAL 1: Add Employee ── -->
+<div class="modal-overlay" id="modal-add-employee" onclick="overlayClose(event, 'modal-add-employee')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">➕ Add New Employee</div>
+      <button class="modal-close" onclick="closeModal('modal-add-employee')">✕</button>
+    </div>
+    <div class="mf-row">
+      <div class="mf-group">
+        <label>First Name</label>
+        <input type="text" placeholder="e.g. Alex" id="emp-fname" />
+      </div>
+      <div class="mf-group">
+        <label>Last Name</label>
+        <input type="text" placeholder="e.g. Kim" id="emp-lname" />
+      </div>
+    </div>
+    <div class="mf-group">
+      <label>Email Address</label>
+      <input type="email" placeholder="alex.kim@company.com" id="emp-email" />
+    </div>
+    <div class="mf-row">
+      <div class="mf-group">
+        <label>Department</label>
+        <select id="emp-dept">
+          <option value="">Select...</option>
+          <option>Engineering</option>
+          <option>Design</option>
+          <option>Marketing</option>
+          <option>HR</option>
+          <option>Finance</option>
+          <option>DevOps</option>
+        </select>
+      </div>
+      <div class="mf-group">
+        <label>Role</label>
+        <select id="emp-role">
+          <option value="">Select...</option>
+          <option>Manager</option>
+          <option>Employee</option>
+        </select>
+      </div>
+    </div>
+    <div class="mf-group">
+      <label>Start Date</label>
+      <input type="date" id="emp-date" />
+    </div>
+    <div class="modal-footer">
+      <button class="mbtn mbtn-cancel" onclick="closeModal('modal-add-employee')">Cancel</button>
+      <button class="mbtn mbtn-submit green" onclick="submitAddEmployee()">✓ Add Employee</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL 2: Assign Task ── -->
+<div class="modal-overlay" id="modal-assign-task" onclick="overlayClose(event, 'modal-assign-task')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📋 Assign Task</div>
+      <button class="modal-close" onclick="closeModal('modal-assign-task')">✕</button>
+    </div>
+    <div class="mf-group">
+      <label>Task Title</label>
+      <input type="text" placeholder="e.g. Review API endpoints" id="task-title" />
+    </div>
+    <div class="mf-group">
+      <label>Assign To</label>
+      <select id="task-assignee">
+        <option value="">Select employee...</option>
+        <option>Alex K. — Frontend Dev</option>
+        <option>Sara R. — Designer</option>
+        <option>James T. — Backend Dev</option>
+        <option>Linda M. — QA Engineer</option>
+        <option>Paul D. — DevOps</option>
+      </select>
+    </div>
+    <div class="mf-row">
+      <div class="mf-group">
+        <label>Priority</label>
+        <select id="task-priority">
+          <option>Normal</option>
+          <option>High</option>
+          <option>Urgent</option>
+          <option>Low</option>
+        </select>
+      </div>
+      <div class="mf-group">
+        <label>Due Date</label>
+        <input type="date" id="task-due" />
+      </div>
+    </div>
+    <div class="mf-group">
+      <label>Description</label>
+      <textarea rows="3" placeholder="Task details..." id="task-desc"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="mbtn mbtn-cancel" onclick="closeModal('modal-assign-task')">Cancel</button>
+      <button class="mbtn mbtn-submit" onclick="submitAssignTask()">📋 Assign Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL 3: View Reports ── -->
+<div class="modal-overlay" id="modal-reports" onclick="overlayClose(event, 'modal-reports')">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header">
+      <div class="modal-title">📈 Team Reports</div>
+      <button class="modal-close" onclick="closeModal('modal-reports')">✕</button>
+    </div>
+    <div class="report-tabs">
+      <button class="rtab active" onclick="switchTab(this,'rp-this')">This Month</button>
+      <button class="rtab" onclick="switchTab(this,'rp-last')">Last Month</button>
+      <button class="rtab" onclick="switchTab(this,'rp-q')">Quarter</button>
+    </div>
+
+    <div id="rp-this">
+      <div class="report-stat-grid">
+        <div class="rstat"><div class="rv" style="color:var(--lime)">47</div><div class="rl">Tasks Completed</div></div>
+        <div class="rstat"><div class="rv" style="color:var(--cyan)">6</div><div class="rl">Projects Active</div></div>
+        <div class="rstat"><div class="rv" style="color:#a78bfa">89%</div><div class="rl">On-Time Delivery</div></div>
+        <div class="rstat"><div class="rv" style="color:var(--amber)">4.2h</div><div class="rl">Avg Task Time</div></div>
+      </div>
+      <div style="background:var(--glass);border:1px solid var(--border);border-radius:10px;padding:1rem;font-size:.82rem;color:var(--muted);line-height:1.7">
+        🏆 <strong style="color:var(--white)">Top performer:</strong> Sara R. (12 tasks) &nbsp;|&nbsp;
+        🚨 <strong style="color:var(--rose)">At risk:</strong> API Migration (34%)
+      </div>
+    </div>
+
+    <div id="rp-last" style="display:none">
+      <div class="report-stat-grid">
+        <div class="rstat"><div class="rv" style="color:var(--lime)">39</div><div class="rl">Tasks Completed</div></div>
+        <div class="rstat"><div class="rv" style="color:var(--cyan)">5</div><div class="rl">Projects Active</div></div>
+        <div class="rstat"><div class="rv" style="color:#a78bfa">81%</div><div class="rl">On-Time Delivery</div></div>
+        <div class="rstat"><div class="rv" style="color:var(--amber)">5.1h</div><div class="rl">Avg Task Time</div></div>
+      </div>
+    </div>
+
+    <div id="rp-q" style="display:none">
+      <div class="report-stat-grid">
+        <div class="rstat"><div class="rv" style="color:var(--lime)">142</div><div class="rl">Tasks Completed</div></div>
+        <div class="rstat"><div class="rv" style="color:var(--cyan)">8</div><div class="rl">Projects Shipped</div></div>
+        <div class="rstat"><div class="rv" style="color:#a78bfa">84%</div><div class="rl">On-Time Delivery</div></div>
+        <div class="rstat"><div class="rv" style="color:var(--amber)">4.7h</div><div class="rl">Avg Task Time</div></div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="mbtn mbtn-cancel" onclick="closeModal('modal-reports')">Close</button>
+      <button class="mbtn mbtn-submit cyan" onclick="showToast('📥 Report exported as PDF!')">⬇ Export PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL 4: Schedule Meeting ── -->
+<div class="modal-overlay" id="modal-meeting" onclick="overlayClose(event, 'modal-meeting')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📅 Schedule Meeting</div>
+      <button class="modal-close" onclick="closeModal('modal-meeting')">✕</button>
+    </div>
+    <div class="mf-group">
+      <label>Meeting Title</label>
+      <input type="text" placeholder="e.g. Sprint Planning Q2" id="meet-title" />
+    </div>
+    <div class="mf-row">
+      <div class="mf-group">
+        <label>Date</label>
+        <input type="date" id="meet-date" />
+      </div>
+      <div class="mf-group">
+        <label>Time</label>
+        <input type="time" id="meet-time" />
+      </div>
+    </div>
+    <div class="mf-group">
+      <label>Duration</label>
+      <select id="meet-dur">
+        <option>15 minutes</option>
+        <option>30 minutes</option>
+        <option selected>1 hour</option>
+        <option>1.5 hours</option>
+        <option>2 hours</option>
+      </select>
+    </div>
+    <div class="mf-group">
+      <label>Attendees</label>
+      <select id="meet-att" multiple style="height:96px">
+        <option>Alex K. — Frontend Dev</option>
+        <option>Sara R. — Designer</option>
+        <option>James T. — Backend Dev</option>
+        <option>Linda M. — QA Engineer</option>
+        <option>Paul D. — DevOps</option>
+      </select>
+      <div style="font-size:.7rem;color:var(--muted);margin-top:.35rem">Hold Ctrl / Cmd to select multiple</div>
+    </div>
+    <div class="mf-group">
+      <label>Location / Link</label>
+      <input type="text" placeholder="Zoom link or room name" id="meet-loc" />
+    </div>
+    <div class="modal-footer">
+      <button class="mbtn mbtn-cancel" onclick="closeModal('modal-meeting')">Cancel</button>
+      <button class="mbtn mbtn-submit amber" onclick="submitMeeting()">📅 Schedule</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL 5: Settings ── -->
+<div class="modal-overlay" id="modal-settings" onclick="overlayClose(event, 'modal-settings')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">⚙️ Panel Settings</div>
+      <button class="modal-close" onclick="closeModal('modal-settings')">✕</button>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <div class="si-title">Email Notifications</div>
+        <div class="si-desc">Receive daily digest and alerts via email</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" checked id="s-email" />
+        <div class="toggle-track"></div>
+        <div class="toggle-thumb"></div>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <div class="si-title">Task Deadline Reminders</div>
+        <div class="si-desc">Notify 24h before task due dates</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" checked id="s-remind" />
+        <div class="toggle-track"></div>
+        <div class="toggle-thumb"></div>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <div class="si-title">Weekly Performance Report</div>
+        <div class="si-desc">Auto-generate every Monday morning</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="s-weekly" />
+        <div class="toggle-track"></div>
+        <div class="toggle-thumb"></div>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <div class="si-title">Public Team Dashboard</div>
+        <div class="si-desc">Allow employees to see team-wide KPIs</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" checked id="s-public" />
+        <div class="toggle-track"></div>
+        <div class="toggle-thumb"></div>
+      </label>
+    </div>
+
+    <div class="mf-group" style="margin-top:1rem">
+      <label>Default Project View</label>
+      <select>
+        <option>Board (Kanban)</option>
+        <option>List</option>
+        <option>Timeline</option>
+      </select>
+    </div>
+
+    <div class="modal-footer">
+      <button class="mbtn mbtn-cancel" onclick="closeModal('modal-settings')">Discard</button>
+      <button class="mbtn mbtn-submit" onclick="submitSettings()">💾 Save Settings</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Open / Close ──
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function overlayClose(e, id) {
+    if (e.target === e.currentTarget) closeModal(id);
+  }
+
+  // ESC key closes any open modal
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.open').forEach(m => {
+        m.classList.remove('open');
+        document.body.style.overflow = '';
+      });
+    }
+  });
+
+  // ── Toast ──
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'flex';
+    setTimeout(() => { t.style.display = 'none'; }, 3200);
+  }
+
+  // ── Report tabs ──
+  function switchTab(btn, panelId) {
+    document.querySelectorAll('.rtab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ['rp-this','rp-last','rp-q'].forEach(id => {
+      document.getElementById(id).style.display = id === panelId ? '' : 'none';
+    });
+  }
+
+  // ── Submit handlers ──
+  function submitAddEmployee() {
+    const fn   = document.getElementById('emp-fname').value.trim();
+    const ln   = document.getElementById('emp-lname').value.trim();
+    const em   = document.getElementById('emp-email').value.trim();
+    const dept = document.getElementById('emp-dept').value;
+    const role = document.getElementById('emp-role').value;
+
+    if (!fn || !ln || !em) { showToastError('Please fill in name and email.'); return; }
+
+    // Build initials & pick a random avatar color
+    const initials = (fn[0] + ln[0]).toUpperCase();
+    const colors = [
+      ['rgba(0,201,224,.2)','var(--cyan)'],
+      ['rgba(181,242,61,.15)','var(--lime)'],
+      ['rgba(255,190,11,.12)','var(--amber)'],
+      ['rgba(92,63,217,.2)','#a78bfa'],
+      ['rgba(255,79,123,.15)','var(--rose)'],
+      ['rgba(0,220,130,.15)','#00dc82'],
+    ];
+    const [bg, fg] = colors[Math.floor(Math.random() * colors.length)];
+    const fullName = fn + ' ' + ln;
+    const deptLabel = dept || 'Employee';
+
+    // Insert new row into table with a highlight animation
+    const tbody = document.getElementById('team-tbody');
+    const tr = document.createElement('tr');
+    tr.style.animation = 'newRowIn .4s ease both';
+    tr.innerHTML = `
+      <td>
+        <span class="avatar" style="background:${bg};color:${fg}">${initials}</span>
+        ${fullName}
+        <span style="font-size:.68rem;color:var(--cyan);margin-left:.4rem">NEW</span>
+      </td>
+      <td style="color:var(--muted)">${deptLabel}</td>
+      <td><span class="status-pill pill-active">Active</span></td>
+    `;
+    tbody.appendChild(tr);
+
+    // Remove "NEW" badge after 5s
+    setTimeout(() => {
+      const badge = tr.querySelector('span[style*="NEW"]');
+      if (badge) badge.remove();
+    }, 5000);
+
+    // Also add to Assign Task dropdown
+    const sel = document.getElementById('task-assignee');
+    const opt = document.createElement('option');
+    opt.textContent = fullName + ' — ' + deptLabel;
+    sel.appendChild(opt);
+
+    // Also add to Meeting attendees
+    const msel = document.getElementById('meet-att');
+    const mopt = document.createElement('option');
+    mopt.textContent = fullName + ' — ' + deptLabel;
+    msel.appendChild(mopt);
+
+    // Update KPI counter
+    const kpi = document.getElementById('kpi-members');
+    kpi.textContent = parseInt(kpi.textContent) + 1;
+
+    closeModal('modal-add-employee');
+    showToast('✅ ' + fullName + ' added to the team!');
+
+    // Reset form
+    ['emp-fname','emp-lname','emp-email','emp-dept','emp-role','emp-date'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+  }
+
+  function submitAssignTask() {
+    const title = document.getElementById('task-title').value.trim();
+    const who   = document.getElementById('task-assignee').value;
+    if (!title || !who) { showToastError('Please enter a title and select an assignee.'); return; }
+    closeModal('modal-assign-task');
+    showToast('📋 Task "' + title + '" assigned to ' + who.split('—')[0].trim() + '!');
+  }
+
+  function submitMeeting() {
+    const title = document.getElementById('meet-title').value.trim();
+    const date  = document.getElementById('meet-date').value;
+    if (!title || !date) { showToastError('Please fill in title and date.'); return; }
+    closeModal('modal-meeting');
+    showToast('📅 Meeting "' + title + '" scheduled for ' + date + '!');
+  }
+
+  function submitSettings() {
+    closeModal('modal-settings');
+    showToast('💾 Settings saved successfully!');
+  }
+
+  function showToastError(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = '⚠ ' + msg;
+    t.style.borderColor = 'rgba(255,79,123,.4)';
+    t.style.color = 'var(--rose)';
+    t.style.display = 'flex';
+    setTimeout(() => {
+      t.style.display = 'none';
+      t.style.borderColor = 'rgba(181,242,61,.4)';
+      t.style.color = 'var(--lime)';
+    }, 3200);
+  }
+</script>
+
+{% endblock %}

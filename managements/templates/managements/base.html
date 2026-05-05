@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}WorkSpace{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:   #0d1b2a;
+      --indigo: #1b2a4a;
+      --violet: #5c3fd9;
+      --cyan:   #00c9e0;
+      --lime:   #b5f23d;
+      --rose:   #ff4f7b;
+      --amber:  #ffbe0b;
+      --white:  #f4f6ff;
+      --muted:  #8899bb;
+      --glass:  rgba(255,255,255,0.05);
+      --border: rgba(255,255,255,0.09);
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--navy);
+      color: var(--white);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ── Animated background mesh ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 10% 10%,  rgba(92,63,217,.25) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 90% 80%,  rgba(0,201,224,.18) 0%, transparent 55%),
+        radial-gradient(ellipse 40% 40% at 50% 50%,  rgba(181,242,61,.07) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 64px;
+      background: rgba(13,27,42,.85);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-brand {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--cyan), var(--lime));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .nav-links a {
+      padding: 0.45rem 1rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color .2s, background .2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--white);
+      background: var(--glass);
+    }
+
+    .nav-links a.active {
+      color: var(--white);
+      background: rgba(92,63,217,.35);
+    }
+
+    .nav-user {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .nav-badge {
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .badge-manager { background: rgba(92,63,217,.3);  color: var(--cyan); border: 1px solid rgba(92,63,217,.5); }
+    .badge-employee{ background: rgba(181,242,61,.15); color: var(--lime); border: 1px solid rgba(181,242,61,.35); }
+    .badge-admin   { background: rgba(255,79,123,.15); color: var(--rose); border: 1px solid rgba(255,79,123,.35); }
+
+    .btn-logout {
+      padding: 0.4rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      background: rgba(255,79,123,.15);
+      color: var(--rose);
+      border: 1px solid rgba(255,79,123,.3);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background .2s, transform .15s;
+    }
+
+    .btn-logout:hover { background: rgba(255,79,123,.28); transform: translateY(-1px); }
+
+    /* ── MAIN ── */
+    main {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      padding: 3rem 2.5rem;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Shared card ── */
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+      padding: 1.75rem 2rem;
+    }
+
+    /* ── Shared button ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.5rem;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      transition: transform .15s, box-shadow .2s, opacity .2s;
+    }
+
+    .btn:hover { transform: translateY(-2px); opacity: .92; }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--violet), #7b5ce8);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(92,63,217,.4);
+    }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #00c9e0, #00a5ba);
+      color: #0d1b2a;
+      box-shadow: 0 4px 20px rgba(0,201,224,.35);
+    }
+
+    .btn-lime {
+      background: linear-gradient(135deg, var(--lime), #8fd62a);
+      color: #0d1b2a;
+      box-shadow: 0 4px 20px rgba(181,242,61,.3);
+    }
+
+    /* ── Flash messages ── */
+    .messages { list-style: none; margin-bottom: 1.5rem; }
+    .messages li {
+      padding: .75rem 1.25rem;
+      border-radius: 10px;
+      margin-bottom: .5rem;
+      font-size: .875rem;
+      background: rgba(255,190,11,.1);
+      border: 1px solid rgba(255,190,11,.3);
+      color: var(--amber);
+    }
+    .messages li.error   { background: rgba(255,79,123,.1);  border-color: rgba(255,79,123,.3);  color: var(--rose); }
+    .messages li.success { background: rgba(181,242,61,.1);  border-color: rgba(181,242,61,.3);  color: var(--lime); }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<nav>
+  <a href="{% url 'dashboard' %}" class="nav-brand">⬡ WorkSpace</a>
+
+  <div class="nav-links">
+    <a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}class="active"{% endif %}>Dashboard</a>
+    {% if is_manager %}
+      <a href="{% url 'manager_panel' %}" {% if request.resolver_match.url_name == 'manager_panel' %}class="active"{% endif %}>Manager Panel</a>
+    {% endif %}
+    {% if is_employee %}
+      <a href="{% url 'employee_panel' %}" {% if request.resolver_match.url_name == 'employee_panel' %}class="active"{% endif %}>Employee Panel</a>
+    {% endif %}
+  </div>
+
+  <div class="nav-user">
+    {% if request.user.is_authenticated %}
+      {% if request.user.is_superuser %}
+        <span class="nav-badge badge-admin">Admin</span>
+      {% elif is_manager %}
+        <span class="nav-badge badge-manager">Manager</span>
+      {% elif is_employee %}
+        <span class="nav-badge badge-employee">Employee</span>
+      {% endif %}
+      <span style="font-size:.85rem; color:var(--muted);">{{ request.user.username }}</span>
+      <a href="{% url 'logout' %}" class="btn-logout">Sign out</a>
+    {% endif %}
+  </div>
+</nav>
+
+<main>
+  {% if messages %}
+    <ul class="messages">
+      {% for msg in messages %}
+        <li class="{{ msg.tags }}">{{ msg }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer>© {% now "Y" %} WorkSpace — All rights reserved.</footer>
+
+</body>
+</html>

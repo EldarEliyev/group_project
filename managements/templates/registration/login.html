@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — WorkSpace</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:   #0d1b2a;
+      --indigo: #1b2a4a;
+      --violet: #5c3fd9;
+      --cyan:   #00c9e0;
+      --lime:   #b5f23d;
+      --rose:   #ff4f7b;
+      --amber:  #ffbe0b;
+      --white:  #f4f6ff;
+      --muted:  #8899bb;
+      --glass:  rgba(255,255,255,0.05);
+      --border: rgba(255,255,255,0.09);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--navy);
+      color: var(--white);
+    }
+
+    /* ── Animated background ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 60% at 15% 15%, rgba(92,63,217,.3) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 50% at 85% 80%, rgba(0,201,224,.2) 0%, transparent 50%),
+        radial-gradient(ellipse 40% 40% at 50% 50%, rgba(181,242,61,.06) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Floating orbs ── */
+    body::after {
+      content: '';
+      position: fixed;
+      width: 320px; height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(92,63,217,.18), transparent 70%);
+      top: -80px; right: -80px;
+      pointer-events: none;
+      z-index: 0;
+      animation: float 8s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50%       { transform: translateY(30px) scale(1.05); }
+    }
+
+    /* ── Page layout ── */
+    .page {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    @media (max-width: 860px) {
+      .page { grid-template-columns: 1fr; }
+      .left-panel { display: none; }
+    }
+
+    /* ── LEFT decorative panel ── */
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .left-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(92,63,217,.15), rgba(0,201,224,.08));
+      border-right: 1px solid var(--border);
+    }
+
+    .brand {
+      position: relative;
+      z-index: 1;
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      background: linear-gradient(135deg, var(--cyan), var(--lime));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 3rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .left-headline {
+      position: relative;
+      z-index: 1;
+    }
+
+    .left-headline h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 3.5vw, 3rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -.03em;
+      margin-bottom: 1.25rem;
+    }
+
+    .left-headline h2 em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--cyan), var(--lime));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .left-headline p {
+      color: var(--muted);
+      font-size: .95rem;
+      line-height: 1.7;
+      max-width: 380px;
+      margin-bottom: 2.5rem;
+    }
+
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: .85rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: .85rem;
+      font-size: .875rem;
+      color: rgba(244,246,255,.75);
+    }
+
+    .feature-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    /* ── Grid pattern overlay ── */
+    .grid-overlay {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    /* ── RIGHT — Login form ── */
+    .right-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 420px;
+      animation: fadeUp .6s both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .login-header .logo-mark {
+      width: 56px; height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--violet), #7b5ce8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      margin: 0 auto 1.25rem;
+      box-shadow: 0 8px 32px rgba(92,63,217,.45);
+    }
+
+    .login-header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      margin-bottom: .4rem;
+    }
+
+    .login-header p {
+      color: var(--muted);
+      font-size: .875rem;
+    }
+
+    /* ── Form ── */
+    .form-group {
+      margin-bottom: 1.1rem;
+    }
+
+    label {
+      display: block;
+      font-size: .78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      margin-bottom: .5rem;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+      pointer-events: none;
+      opacity: .5;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: .85rem 1rem .85rem 2.75rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .9rem;
+      outline: none;
+      transition: border-color .2s, background .2s, box-shadow .2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      border-color: rgba(92,63,217,.7);
+      background: rgba(92,63,217,.07);
+      box-shadow: 0 0 0 3px rgba(92,63,217,.2);
+    }
+
+    input::placeholder { color: rgba(136,153,187,.6); }
+
+    /* ── Remember me ── */
+    .extras {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.75rem;
+      margin-top: .25rem;
+    }
+
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      cursor: pointer;
+      font-size: .83rem;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    .remember input[type="checkbox"] {
+      appearance: none;
+      width: 16px; height: 16px;
+      border-radius: 5px;
+      border: 1.5px solid var(--border);
+      background: var(--glass);
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+      transition: border-color .2s, background .2s;
+    }
+
+    .remember input[type="checkbox"]:checked {
+      background: var(--violet);
+      border-color: var(--violet);
+    }
+
+    .remember input[type="checkbox"]:checked::after {
+      content: '✓';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .65rem;
+      color: #fff;
+      font-weight: 700;
+      line-height: 1;
+      padding-left: 2px;
+    }
+
+    .forgot-link {
+      font-size: .83rem;
+      color: var(--cyan);
+      text-decoration: none;
+      transition: opacity .2s;
+    }
+
+    .forgot-link:hover { opacity: .75; text-decoration: underline; }
+
+    /* ── Submit button ── */
+    .btn-submit {
+      width: 100%;
+      padding: .9rem;
+      border-radius: 12px;
+      border: none;
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: .01em;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--violet) 0%, #7b5ce8 100%);
+      color: #fff;
+      box-shadow: 0 6px 24px rgba(92,63,217,.45);
+      transition: transform .15s, box-shadow .2s, opacity .2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-submit::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,.1), transparent);
+      pointer-events: none;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 36px rgba(92,63,217,.55);
+    }
+
+    .btn-submit:active { transform: translateY(0); }
+
+    /* ── Divider ── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: .85rem;
+      margin: 1.5rem 0;
+      font-size: .75rem;
+      color: var(--muted);
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Admin link ── */
+    .admin-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      padding: .8rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .875rem;
+      transition: border-color .2s, color .2s, background .2s;
+    }
+
+    .admin-link:hover {
+      border-color: rgba(255,255,255,.2);
+      color: var(--white);
+      background: rgba(255,255,255,.07);
+    }
+
+    /* ── Error messages ── */
+    .error-list {
+      list-style: none;
+      margin-bottom: 1.25rem;
+    }
+
+    .error-list li {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      padding: .75rem 1rem;
+      border-radius: 10px;
+      background: rgba(255,79,123,.08);
+      border: 1px solid rgba(255,79,123,.3);
+      color: var(--rose);
+      font-size: .85rem;
+      margin-bottom: .5rem;
+    }
+
+    /* ── Footer ── */
+    .login-footer {
+      text-align: center;
+      margin-top: 1.75rem;
+      font-size: .78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ── LEFT PANEL ── -->
+  <div class="left-panel">
+    <div class="grid-overlay"></div>
+
+    <div class="brand">⬡ WorkSpace</div>
+
+    <div class="left-headline">
+      <h2>Your team's<br>hub, <em>reimagined.</em></h2>
+      <p>Manage tasks, track projects, and collaborate with your team — all from one powerful workspace.</p>
+    </div>
+
+    <div class="feature-list">
+      <div class="feature-item">
+        <div class="feature-icon" style="background:rgba(0,201,224,.15);color:var(--cyan)">🛡️</div>
+        <span>Role-based access for managers and employees</span>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon" style="background:rgba(181,242,61,.12);color:var(--lime)">📊</div>
+        <span>Real-time project progress and team analytics</span>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon" style="background:rgba(92,63,217,.18);color:#a78bfa">⚡</div>
+        <span>Instant task board — To Do, In Progress, Done</span>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon" style="background:rgba(255,190,11,.1);color:var(--amber)">🔔</div>
+        <span>Team announcements and smart notifications</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RIGHT PANEL ── -->
+  <div class="right-panel">
+    <div class="login-box">
+
+      <div class="login-header">
+        <div class="logo-mark">⬡</div>
+        <h1>Welcome back</h1>
+        <p>Sign in to your WorkSpace account</p>
+      </div>
+
+      <!-- Error messages -->
+      {% if form.errors %}
+        <ul class="error-list">
+          {% for field in form %}
+            {% for error in field.errors %}
+              <li>⚠ {{ error }}</li>
+            {% endfor %}
+          {% endfor %}
+          {% for error in form.non_field_errors %}
+            <li>⚠ {{ error }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      <!-- Login Form -->
+      <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label for="id_username">Username</label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input
+              type="text"
+              name="username"
+              id="id_username"
+              placeholder="Enter your username"
+              autocomplete="username"
+              autofocus
+              value="{{ form.username.value|default:'' }}"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="id_password">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input
+              type="password"
+              name="password"
+              id="id_password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+            />
+          </div>
+        </div>
+
+        <div class="extras">
+          <label class="remember">
+            <input type="checkbox" name="remember" />
+            Remember me
+          </label>
+          <a href="#" class="forgot-link">Forgot password?</a>
+        </div>
+
+        <input type="hidden" name="next" value="{{ next }}" />
+
+        <button type="submit" class="btn-submit">Sign In →</button>
+      </form>
+
+      <div class="divider">or</div>
+
+      <a href="/admin/" class="admin-link">
+        ⚙️ Admin Panel
+      </a>
+
+      <div class="login-footer">
+        Protected by WorkSpace security. © {% now "Y" %}
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
